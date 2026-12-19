@@ -3,7 +3,7 @@ export const business = {
   email: "",
   whatsapp: "", // E.164 sin signo +
   endpoint: "", // URL HTTPS que acepte JSON y confirme con 2xx
-  integralApproved: false,
+  integralApproved: true,
   integralSheetPrice: 139990, // Valor impreso en el WebP oficial
   integralPrice: 139990,
 };
