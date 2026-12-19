@@ -1,0 +1,19 @@
+{
+  "name": "puntovisible",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node src/build.js",
+    "start": "npm run build && node src/serve.js",
+    "test": "npm run build && python tests/smoke.py",
+    "release": "node src/build.js --release"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6"
+  }
+}

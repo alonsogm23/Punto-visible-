@@ -1,0 +1,14 @@
+@import url("./fuentes.css");
+:root {
+  --pv-azul: #17212B;
+  --pv-naranja: #F97316;
+  --pv-blanco: #F5F5F2;
+  --pv-gris: #64748B;
+}
+.pv { color: var(--pv-azul); background-color: var(--pv-blanco); font: 400 1rem/1.5 "Inter", sans-serif; }
+.pv h1,.pv h2,.pv h3 { font-family: "Manrope", sans-serif; font-weight: 700; letter-spacing: -.025em; }
+.pv h1 { font-size: clamp(2.125rem, 5vw, 3rem); line-height: 1.15; }
+.pv h2 { font-size: clamp(1.625rem, 3.5vw, 2rem); line-height: 1.2; }
+.pv h3 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); line-height: 1.25; }
+.pv small { font-size: .875rem; line-height: 1.43; }
+.pv .accion { font: 700 1rem/1.25 "Inter",sans-serif; background: var(--pv-naranja); color: var(--pv-azul); padding: .875rem 1.25rem; border: 0; border-radius: .5rem; }
