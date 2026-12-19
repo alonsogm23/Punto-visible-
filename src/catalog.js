@@ -3,6 +3,9 @@ export const business = {
   email: "",
   whatsapp: "", // E.164 sin signo +
   endpoint: "", // URL HTTPS que acepte JSON y confirme con 2xx
+  instagram: "",
+  privacyUrl: "",
+  termsUrl: "",
   integralApproved: true,
   integralSheetPrice: 139990, // Valor impreso en el WebP oficial
   integralPrice: 139990,
@@ -111,3 +114,33 @@ export const extras = [
   "Placas para Instagram",
   "Soluciones de comunicación visual",
 ].map((name, i) => ({ name, id: "extra-" + i }));
+
+export const guidance = { id: "orientacion", name: "Necesito orientación" };
+
+// Una historia de cliente autorizada puede incluir un enlace caseUrl y su propia imagen.
+export const gallery = [
+  {
+    image: "placa-instagram",
+    business: "Florería",
+    caption: "Una placa para seguir tu Instagram",
+    service: "extra-4",
+  },
+  {
+    image: "placa-exterior",
+    business: "Local comercial",
+    caption: "Tus servicios en la entrada",
+    service: "extra-3",
+  },
+  {
+    image: "catalogo",
+    business: "Panadería",
+    caption: "Un catálogo para elegir antes de pedir",
+    service: "extra-2",
+  },
+  {
+    image: "placa-whatsapp",
+    business: "Estudio de yoga",
+    caption: "Reservas por WhatsApp en recepción",
+    service: "extra-3",
+  },
+];

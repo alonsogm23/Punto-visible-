@@ -2,7 +2,11 @@
 
 Sitio comercial de una página, en español de Chile. HTML estático generado con Node, CSS y JavaScript nativo. Sharp prepara versiones WebP a partir de las fotos de las fichas y la imagen para redes. No hay llamadas de terceros al cargar la página.
 
-## Vista de revisión
+## Vista de prueba
+
+Cada actualización de main ejecuta .github/workflows/pages-preview.yml. GitHub Pages publica solo dist en https://alonsogm23.github.io/Punto-visible-/ con la directiva noindex. Es una página pública. La directiva no controla el acceso al contenido.
+
+## Desarrollo local
 
 Usa Node 22.12 o posterior y npm desde la raíz del proyecto.
 
@@ -18,20 +22,28 @@ Abre http://localhost:4173/ y vuelve a ejecutar el comando tras cada cambio. Par
 - En src/catalog.js se definen los productos, precios en CLP, datos de contacto y alcance. Los totales y ahorros de los packs se calculan sumando los componentes. Los ahorros del pack integral se refieren al precio inicial.
 - La variable integralPrice permite simular otro precio. Mantén integralApproved en false hasta tener aprobación. Si el precio cambia, reemplaza la ficha oficial de public/fichas conservando su nombre y composición y actualiza integralSheetPrice con el valor que muestra. La vista de revisión omite la ficha antigua si los precios difieren. Comprueba también los importes impresos de las demás fichas tras cualquier cambio. Los recortes usan coordenadas en píxeles desde la esquina superior izquierda.
 - src/page.js genera la estructura y los textos. src/style.css contiene el diseño y los ajustes de movimiento reducido. src/app.js controla las interacciones y el formulario.
+- La lista gallery en src/catalog.js mantiene los ejemplos ilustrativos. Para un caso real usa imágenes autorizadas en public/escenas y public/movil y un caseUrl válido. Los ejemplos sin caseUrl deben indicar el identificador de un servicio existente.
+- El pie muestra únicamente los canales configurados en business. Usa email, whatsapp con código de país y solo dígitos, instagram con la URL del perfil, privacyUrl y termsUrl para los documentos publicados. Con whatsapp configurado, la acción del formulario abre un chat con los servicios elegidos. El visitante debe enviar el mensaje. El enlace omite los campos de contacto y el texto libre.
+- Las fichas comerciales completas se abren a pedido. El proceso de compilación produce fotos de 440, 680 y 1200 px. Para Inter se distribuyen subconjuntos latinos y se conservan los originales como respaldo. Para regenerarlos con FontTools y Brotli, ejecuta desde la raíz la siguiente orden para cada archivo original de Inter, sustituyendo las rutas.
+
+```sh
+pyftsubset ruta-original.woff2 --flavor=woff2 --unicodes=U+0000-00FF,U+0100-017F,U+0300-036F,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212 --layout-features='*' --output-file=ruta-original-latin.woff2
+```
+
 - Todo lo que se coloque en public se distribuye. Conserva los originales PNG, material interno y credenciales fuera de este directorio y del repositorio.
 
 ## Recepción de solicitudes
 
-Sin endpoint, el formulario prepara un TXT local. No guarda datos en el servidor. Para habilitar la recepción, configura un servicio HTTPS con validación de datos, protección contra abuso y política de privacidad. Habilita CORS para el dominio final si corresponde. El endpoint público recibe POST de tipo application/json. Las claves son Nombre, Nombre del negocio, Comuna, Correo electrónico, WhatsApp, Información adicional y servicios (lista de nombres). Debe responder 2xx únicamente después de aceptar la solicitud y 4xx o 5xx en caso de error. No debe redirigir. El navegador espera hasta 15 segundos. Prueba la recepción real y los errores antes del lanzamiento. Ninguna clave privada debe aparecer en el cliente.
+Sin endpoint, el formulario prepara un TXT local. No guarda datos en el servidor. Para habilitar la recepción, configura un servicio HTTPS con validación de datos, protección contra abuso y política de privacidad. Habilita CORS para el dominio final si corresponde. El endpoint público recibe POST de tipo application/json. Las claves son «Nombre de contacto», «Nombre del negocio» (opcional), «WhatsApp o correo electrónico» (una sola vía de contacto), «Información adicional» (opcional) y «servicios» (lista de nombres que admite «Necesito orientación»). Debe responder 2xx únicamente después de aceptar la solicitud y 4xx o 5xx en caso de error. No debe redirigir. El navegador espera hasta 15 segundos. Prueba la recepción real y los errores antes del lanzamiento. Ninguna clave privada debe aparecer en el cliente.
 
 ## Pruebas
 
-Con Python 3, Playwright para Python y Chromium instalados, ejecuta `npm test`. Si no hay Chromium del sistema, instala el navegador con `python -m playwright install chromium` tras instalar Playwright. El puerto 4189 debe estar libre. La prueba está diseñada para la vista de revisión sin endpoint. Mide la carga local de los recursos, LCP y cambios de diseño, revisa ocho anchos y ejecuta recorridos completos y axe en 390 y 1440 px. No sustituye mediciones en producción ni pruebas manuales en dispositivos físicos.
+Con Python 3, Playwright para Python y Chromium instalados, ejecuta `npm test`. Si no hay Chromium del sistema, instala el navegador con `python -m playwright install chromium` tras instalar Playwright. El puerto 4189 debe estar libre. La prueba está diseñada para la vista de revisión sin endpoint. Mide la carga local de los recursos, LCP y cambios de diseño, revisa ocho anchos y ejecuta recorridos completos y axe en 390, 768 y 1440 px. Incluye la selección múltiple, la validación de ambos medios de contacto, la descarga local, la navegación táctil emulada y la comprobación de noindex. No sustituye mediciones en producción ni pruebas manuales en dispositivos físicos.
 
-## Publicación
+## Lanzamiento comercial
 
-1. Revisa la rama feature/puntovisible-web. Si el remoto sigue sin commits, crea main desde el commit aprobado después de la revisión. Si ya existe main, integra los cambios mediante revisión en GitHub. Evita publicar la rama de trabajo como rama predeterminada de un repositorio vacío.
-2. En business configura origin sin barra final, email, whatsapp con código de país y solo dígitos, endpoint HTTPS y la aprobación del pack. Verifica los datos en un entorno de prueba.
-3. Ejecuta `npm ci` y `npm run release`. Si falla, no subas un dist anterior. La compilación de producción crea robots.txt y sitemap.xml, y retira noindex.
-4. En Vercel selecciona el preset Other, Node 24, compilación `npm run release` y salida dist. En GitHub Pages selecciona GitHub Actions y usa un flujo de Pages que instale Node 24, ejecute los dos comandos del paso 3, suba únicamente dist con actions/upload-pages-artifact y publique con actions/deploy-pages. No publiques la raíz del repositorio.
-5. Conecta puntovisible.cl desde la plataforma elegida, configura los registros DNS indicados por el proveedor y activa HTTPS. Verifica la URL canónica, social.jpg, sitemap.xml, las seis fichas, los canales de contacto y la recepción de una solicitud de prueba.
+1. Configura los canales de contacto y el endpoint HTTPS. Prueba la recepción real y los errores antes del lanzamiento. El precio inicial del pack integral ya está aprobado.
+2. Verifica los textos de privacidad y condiciones, el dominio y los registros DNS del alojamiento elegido. Configura el dominio final en business.origin sin barra final.
+3. Ejecuta `npm ci` y `npm run release`. Si falla, no subas un dist anterior. Esta compilación crea robots.txt y sitemap.xml y retira noindex.
+4. Solo al lanzar, cambia el paso de compilación de Pages de `npm run build` a `npm run release` o usa Vercel con Node 24, compilación `npm run release` y salida dist. No publiques la raíz del repositorio.
+5. Conecta puntovisible.cl, activa HTTPS y verifica la URL canónica, social.jpg, sitemap.xml, las seis fichas, los canales de contacto y la recepción de una solicitud de prueba.

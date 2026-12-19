@@ -33,11 +33,11 @@ for (const item of all) {
     width,
     height,
   });
-  for (const size of [680, 1200]) {
+  for (const size of [440, 680, 1200]) {
     await scene
       .clone()
       .resize(size)
-      .webp({ quality: 87 })
+      .webp({ quality: 83, effort: 5 })
       .toFile("dist/" + item.id + size + ".webp");
   }
 }

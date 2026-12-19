@@ -13,6 +13,7 @@
     $("#options").hidden = !open;
   }
   function mobile(open) {
+    if (!open) dropdown(false);
     setOpen(menu, open);
     $("#nav").classList.toggle("open", open);
   }
@@ -58,6 +59,9 @@
   stage.addEventListener("touchstart", (e) => (start = e.touches[0]), {
     passive: true,
   });
+  stage.addEventListener("touchcancel", () => {
+    start = null;
+  });
   stage.addEventListener("touchend", (e) => {
     if (!start) return;
     const dx = start.clientX - e.changedTouches[0].clientX;
@@ -96,7 +100,8 @@
     if (row) show(row);
     return row;
   }
-  selectHash(location.hash);
+  if (!selectHash(location.hash) && matchMedia("(max-width:760px)").matches)
+    show(null);
   function focusProduct(row) {
     $("button", row).focus({ preventScroll: true });
     const target =
@@ -119,8 +124,8 @@
       }
       if (a.dataset.select) {
         $("#pick-" + a.dataset.select).checked = true;
-        validateSelection();
-        status.textContent = "";
+        picker.open = false;
+        updateSelection();
       }
     }),
   );
@@ -151,58 +156,138 @@
     if (e.target === modal) modal.close();
   };
   const rail = $(".rail");
-  $$(".gallerybar button").forEach(
-    (button) =>
-      (button.onclick = () => {
-        const dx = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
-        const end = rail.scrollWidth - rail.clientWidth;
-        const next = rail.scrollLeft + Number(button.dataset.move) * dx;
-        rail.scrollTo({
-          left:
-            next > end && rail.scrollLeft >= end - 2
-              ? 0
-              : next < 0 && rail.scrollLeft <= 2
-                ? end
-                : next,
-        });
-      }),
-  );
+  const galleryControls = $(".gallery-controls");
+  const track = $(".track");
+  function syncGallery() {
+    const end = rail.scrollWidth - rail.clientWidth;
+    galleryControls.hidden = track.hidden = end <= 1;
+    const progress =
+      end > 0 ? Math.min(1, Math.max(0, rail.scrollLeft / end)) : 0;
+    track.style.setProperty("--progress", progress * 100 + "%");
+  }
+  function scrollGallery(direction) {
+    if (rail.children.length < 2) return;
+    const end = rail.scrollWidth - rail.clientWidth;
+    // Use real snap positions so the shorter final scroll is reversible.
+    const positions = [
+      ...new Set(
+        [...rail.children].map((card) =>
+          Math.min(card.offsetLeft - rail.firstElementChild.offsetLeft, end),
+        ),
+      ),
+    ];
+    const current = rail.scrollLeft;
+    const target =
+      direction > 0
+        ? (positions.find((x) => x > current + 2) ?? 0)
+        : (positions.reverse().find((x) => x < current - 2) ?? end);
+    rail.scrollTo({ left: target });
+  }
+  $$(".gallery-controls button").forEach((button) => {
+    button.onclick = () => scrollGallery(Number(button.dataset.move));
+  });
+  rail.addEventListener("keydown", (event) => {
+    if (
+      event.target !== rail ||
+      !["ArrowLeft", "ArrowRight"].includes(event.key)
+    )
+      return;
+    event.preventDefault();
+    scrollGallery(event.key === "ArrowRight" ? 1 : -1);
+  });
+  rail.addEventListener("scroll", syncGallery, { passive: true });
+  new ResizeObserver(syncGallery).observe(rail);
+  syncGallery();
 
   const form = $("form"),
+    picker = $(".picker"),
+    summary = $("summary", picker),
+    selected = $(".selected"),
+    name = $('[autocomplete="name"]'),
+    contact = $("#contact"),
     submit = $("[type=submit]"),
-    status = $("[role=status]");
-  function validateSelection() {
-    $("[name=servicios]").setCustomValidity(
-      $("[name=servicios]:checked") ? "" : "Elige al menos una solución.",
+    status = $("[role=status]"),
+    selectionError = $(".selection-error");
+
+  function updateSelection() {
+    const checked = $$("[name=servicios]:checked");
+    $(".count", picker).textContent =
+      checked.length === 1
+        ? "1 opción marcada"
+        : checked.length + " opciones marcadas";
+    selected.replaceChildren();
+    for (const box of checked) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = box.value;
+      remove.setAttribute("aria-label", "Quitar " + box.value);
+      remove.onclick = () => {
+        box.checked = false;
+        updateSelection();
+        summary.focus({ preventScroll: true });
+      };
+      selected.append(remove);
+    }
+    selectionError.textContent = status.textContent = "";
+    const chat = $(".whatsapp");
+    if (chat) {
+      // Only include chosen services, never contact data, in a WhatsApp link.
+      const url = new URL(chat.href);
+      const message = checked.length
+        ? "Hola, me interesa cotizar: " +
+          checked.map((box) => box.value).join(", ") +
+          "."
+        : "Hola, necesito orientación para mi negocio.";
+      url.searchParams.set("text", message);
+      chat.href = url;
+    }
+  }
+  function closePicker() {
+    picker.open = false;
+    summary.focus();
+  }
+  $(".done").onclick = closePicker;
+  picker.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && picker.open) closePicker();
+  });
+  picker.addEventListener("change", updateSelection);
+  window.addEventListener("pageshow", updateSelection);
+  updateSelection();
+  function validateFields() {
+    name.setCustomValidity(name.value.trim() ? "" : "Escribe tu nombre.");
+    const value = contact.value.trim();
+    const email = /^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/.test(value);
+    const phone =
+      /^\+?[0-9 ()-]+$/.test(value) &&
+      /^\d{8,15}$/.test(value.replace(/\D/g, ""));
+    contact.setCustomValidity(
+      email || phone ? "" : "Ingresa un número de WhatsApp o un correo válido.",
     );
   }
-  validateSelection();
-  form.oninput = () => {
-    validateSelection();
+  form.addEventListener("input", () => {
     status.textContent = "";
-    for (const field of $$(".fields input")) {
-      const valid =
-        field.type === "tel"
-          ? field.value.replace(/\D/g, "").length >= 8
-          : field.value.trim();
-      field.setCustomValidity(
-        valid
-          ? ""
-          : field.type === "tel"
-            ? "Ingresa al menos ocho dígitos."
-            : "Completa este campo.",
-      );
-    }
-  };
+    validateFields();
+  });
   form.onsubmit = async (e) => {
     e.preventDefault();
+    if (!$("[name=servicios]:checked")) {
+      selectionError.textContent =
+        "Elige un servicio o marca «Necesito orientación».";
+      summary.focus();
+      return;
+    }
+    validateFields();
+    if (!form.reportValidity()) return;
     const data = new FormData(form);
+    data.set(contact.name, contact.value.trim());
+    data.set(name.name, name.value.trim());
     const payload = {
       ...Object.fromEntries(data),
       servicios: data.getAll("servicios"),
     };
     if (!form.dataset.endpoint) {
       const text = Object.entries(payload)
+        .filter(([, v]) => v)
         .map(([k, v]) => k + ": " + (Array.isArray(v) ? v.join(", ") : v))
         .join("\n");
       const link = document.createElement("a");
@@ -237,6 +322,8 @@
       submit.disabled = false;
     }
   };
+  // Check services first, then use native validation for the contact fields.
+  form.noValidate = true;
   submit.disabled = false;
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries)

@@ -1,4 +1,11 @@
-import { business as biz, products, packs, extras } from "./catalog.js";
+import {
+  business as biz,
+  products,
+  packs,
+  extras,
+  gallery,
+  guidance,
+} from "./catalog.js";
 const paths = {
   arrow: "M5 19 19 5M5 5h14v14",
   down: "M12 3v18m-8-8 8 8 8-8",
@@ -17,14 +24,15 @@ const icon = (name) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`;
 const arrow = icon("arrow");
 const money = (n) => "$" + n.toLocaleString("es-CL");
+const startingPrice = Math.min(...products.map((p) => p.price));
 const price = (p) =>
   `<div class="price">${p.prefix || ""} <strong>${money(p.price)}</strong> CLP</div>`;
 const quote = (p, label = "Solicitar cotización") =>
-  `<a class="btn" aria-label="${label} de ${p.name}" href="#cotizar" data-select="${p.id}">${label} ${arrow}</a>`;
+  `<a class="btn" aria-label="${label === p.name ? label : label + " de " + p.name}" href="#cotizar" data-select="${p.id}">${label} ${arrow}</a>`;
 const photo = (p, hero = false) =>
-  `<img ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} src="${p.id}1200.webp" srcset="${p.id}680.webp 680w, ${p.id}1200.webp 1200w" sizes="(max-width:760px) 90vw, 46vw" alt="${p.alt}">`;
-const scene = (key, alt, attrs = "") =>
-  `<picture><source media="(max-width:640px)" srcset="movil/${key}.webp"><img loading="lazy" src="escenas/${key}.webp" alt="${alt}" ${attrs}></picture>`;
+  `<img ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} src="${p.id}1200.webp" srcset="${p.id}440.webp 440w, ${p.id}680.webp 680w, ${p.id}1200.webp 1200w" sizes="(max-width:760px) 90vw, (min-width:1700px) 760px, 46vw" width="${p.crop[2]}" height="${p.crop[3]}" alt="${p.alt}">`;
+const scene = (key, alt) =>
+  `<picture><source media="(max-width:640px)" srcset="movil/${key}.webp"><img loading="lazy" src="escenas/${key}.webp" alt="${alt}"></picture>`;
 const controls = (label) =>
   ["left", "right"]
     .map(
@@ -40,7 +48,7 @@ const categories = [
   ["web", "web", "Desarrollo web"],
   ["packs", "box", "Packs comerciales"],
 ];
-const demo = "Ejemplo visual · Los códigos QR son ilustrativos y no funcionan.";
+const demo = "Ejemplo visual · QR no funcional.";
 const costs =
   "El despacho, el dominio y el alojamiento web se confirman por separado.";
 const slides = [
@@ -68,77 +76,110 @@ const slides = [
     [[3, 68, 45]],
   ],
 ];
-const examples = [
-  ["placa-instagram", "Florería", "Una placa para seguir tu Instagram", 4],
-  ["placa-exterior", "Local comercial", "Tus servicios en la entrada", 3],
-  ["catalogo", "Panadería", "Un catálogo para elegir antes de pedir", 2],
-  [
-    "placa-whatsapp",
-    "Estudio de yoga",
-    "Reservas por WhatsApp en recepción",
-    3,
-  ],
-];
 const steps = [
   [
-    "Conocemos tu negocio",
-    "Cuéntanos qué ofreces y cómo llegan hoy tus clientes.",
+    "Cuéntanos qué necesitas",
+    "Selecciona una solución o contáctanos para recibir orientación.",
   ],
   [
-    "Identificamos lo que necesitas",
-    "Elegimos contigo dónde facilitar el contacto, desde la entrada hasta Google.",
+    "Personalizamos tu propuesta",
+    "Diseñamos la solución con tu marca y revisamos contigo el resultado.",
   ],
   [
-    "Preparamos tu propuesta",
-    "Detallamos las soluciones, los valores y los costos adicionales que correspondan.",
-  ],
-  [
-    "Apruebas el diseño",
-    "Revisas cómo se verá tu marca y confirmas textos, colores y enlaces.",
-  ],
-  [
-    "Fabricamos o desarrollamos",
-    "Producimos tus placas o configuramos tu presencia digital y comprobamos los accesos.",
-  ],
-  [
-    "Recibes tu solución",
-    "Coordinamos la entrega de las placas o el acceso a tu servicio digital.",
+    "Recibe tu solución",
+    "Fabricamos o desarrollamos lo aprobado y coordinamos la entrega.",
   ],
 ];
+
 const faqs = [
   [
-    "¿Puedo usar mis propios colores y logotipo?",
-    "Sí. Adaptamos el diseño a la identidad de tu negocio y lo revisamos contigo antes de producirlo.",
+    "¿Qué necesito para personalizar una placa?",
+    "Tu logo, los colores de tu marca y el enlace que quieres abrir con el QR. Te mostramos el diseño y solo fabricamos la placa cuando lo apruebas.",
   ],
   [
-    "¿Qué pasa si ya tengo un perfil en Google?",
-    "Podemos revisar y optimizar tu perfil actual. Este servicio se cotiza por separado de la creación de un perfil nuevo.",
+    "¿Puedo cotizar si ya tengo un perfil en Google?",
+    "Sí. Elige la optimización de tu perfil actual. La tarifa de creación corresponde a perfiles nuevos.",
   ],
   [
-    "¿Voy a aparecer primero en Google?",
-    "No podemos garantizar posiciones. Configuramos la información del negocio y preparamos tu sitio para que Google pueda rastrearlo e indexarlo.",
+    "¿Mi negocio aparecerá primero en Google?",
+    "Google determina el orden de los resultados. Te ayudamos a mostrar información clara y actualizada, sin garantizar posiciones.",
   ],
   [
-    "¿Qué costos se confirman aparte?",
-    costs + " Los valores publicados están expresados en pesos chilenos.",
+    "¿Los precios incluyen el despacho?",
+    "El despacho se cotiza según tu comuna. Si contratas una página web, el dominio y el alojamiento también se cotizan aparte.",
   ],
   [
-    "¿Cuánto demora la entrega?",
-    "Depende de los productos, el alcance del desarrollo y tu comuna. Acordamos el plazo contigo al preparar la propuesta.",
+    "¿Cuándo recibiré mi pedido?",
+    "Acordamos el plazo contigo en la propuesta, según el trabajo que elijas y el lugar de entrega.",
   ],
 ];
+
 function details(p) {
+  const validSheet =
+    p.id !== "integral" || biz.integralPrice === biz.integralSheetPrice;
   return `<ul>${p.includes.map((x) => `<li>${x}</li>`).join("")}</ul>
- ${price(p)}
- <div class="actions">${quote(p)}${p.id === "integral" && biz.integralPrice !== biz.integralSheetPrice ? "" : `<button class="link" data-sheet="${p.sheet}" aria-label="Ver ficha de ${p.name}">Ver ficha ${icon("expand")}</button>`}</div>`;
+  <div class="actions">${quote(p)}${validSheet ? `<button class="link" data-sheet="${p.sheet}" aria-label="Ver ficha de ${p.name}">Ver ficha ${icon("expand")}</button>` : ""}</div>`;
 }
+
 function pack(p) {
   const total = p.parts.reduce((sum, item) => sum + item.price, 0);
-  return `<article id="${p.id}"><div class="pack-photo">${photo(p)}<b>Ahorra ${money(total - p.price)}${p.prefix ? "*" : ""}</b></div>
- <h3>${p.name}</h3>
- <p>Por separado${p.prefix ? " desde" : ""} <s>${money(total)}</s></p>
- ${details(p)}</article>`;
+  return `<article id="${p.id}">
+    <div class="pack-photo">${photo(p)}${p.id === "integral" ? "<b>La solución más completa</b>" : ""}</div>
+    <h3>${p.name}</h3>
+    ${price(p)}
+    <p>Por separado${p.prefix ? " desde" : ""} ${money(total)} <strong>Ahorra ${money(total - p.price)}${p.prefix ? "*" : ""}</strong></p>
+    ${details(p)}
+  </article>`;
 }
+
+function example({ image, business, caption, service, caseUrl }) {
+  const destination = caseUrl
+    ? `href="${caseUrl}"`
+    : `href="#cotizar" data-select="${service}"`;
+  return `<a ${destination}>
+    ${scene(image, "")}
+    <div><strong>${business}</strong>${caption}
+    <span>${caseUrl ? "Ver caso" : "Cotizar"} ${arrow}</span></div>
+  </a>`;
+}
+
+const contacts = [
+  [biz.whatsapp && `https://wa.me/${biz.whatsapp}`, "WhatsApp Business"],
+  [biz.email && `mailto:${biz.email}`, biz.email],
+  [biz.instagram, "Instagram"],
+  [biz.privacyUrl, "Política de privacidad"],
+  [biz.termsUrl, "Condiciones comerciales"],
+].filter(([url]) => url);
+
+function serviceOption(p) {
+  return `<label><input type="checkbox" name="servicios" value="${p.name}" id="pick-${p.id}">${p.name}</label>`;
+}
+
+function inquiry() {
+  return `<form data-endpoint="${biz.endpoint}" method="post">
+    <fieldset><legend>¿Qué te interesa?</legend>
+      <details class="picker">
+        <summary aria-describedby="selection-error">Elige uno o más servicios ${icon("chevron")}</summary>
+        <div class="choices" role="group" aria-label="Servicios y orientación">
+          ${serviceOption(guidance)}
+          ${[products, packs, extras].map((items) => `<div>${items.map(serviceOption).join("")}</div>`).join("")}
+        </div>
+        <div class="picker-end"><span class="count"></span><button type="button" class="link done">Listo</button></div>
+      </details>
+      <div class="selected" aria-live="polite"></div>
+      <p id="selection-error" class="selection-error" role="alert"></p>
+    </fieldset>
+    <div class="fields">
+      <label>Nombre de contacto<input name="Nombre de contacto" required autocomplete="name" maxlength="120"></label>
+      <label>Nombre del negocio <span>(opcional)</span><input name="Nombre del negocio" autocomplete="organization" maxlength="120"></label>
+      <label>WhatsApp o correo electrónico<input id="contact" name="WhatsApp o correo electrónico" required autocapitalize="off" spellcheck="false" maxlength="254"></label>
+      <label>Información adicional <span>(opcional)</span><textarea name="Información adicional" rows="3" maxlength="2000"></textarea></label>
+    </div>
+    <button class="btn" type="submit" disabled>${biz.endpoint ? "Enviar solicitud" : "Descargar solicitud"} ${icon(biz.endpoint ? "arrow" : "down")}</button>
+    <p role="status"></p>
+  </form>`;
+}
+
 export function render(release) {
   const description =
     "Señalética personalizada, placas QR para WhatsApp y reseñas, Perfil de Negocio en Google y desarrollo web para negocios en Chile.";
@@ -177,9 +218,10 @@ ${release ? "" : '<meta name="robots" content="noindex">'}
 <div class="intro">
 <p class="label">Señalética y soluciones digitales</p>
 <h1><span>Haz visible</span> <span>tu negocio<i>.</i></span></h1>
-<p class="lead">Conectamos tu local con el mundo digital a través de placas QR, presencia en Google y páginas web a medida.</p>
-<div class="actions"><a class="btn" href="#soluciones">Explorar soluciones ${icon("down")}</a>
-<a class="link" href="#cotizar">Solicitar una propuesta ${arrow}</a></div>
+<p class="lead">Ayuda a tus clientes a encontrar tu pyme en Google. Con una placa QR pueden escribirte por WhatsApp o dejar una reseña.</p>
+<p class="starting">Soluciones personalizadas desde <strong>${money(startingPrice)} CLP</strong></p>
+<div class="actions"><a class="btn" href="#cotizar">Solicitar cotización ${arrow}</a>
+<a class="link" href="#soluciones">Ver soluciones ${icon("down")}</a></div>
 </div>
 <div class="showcase" role="region" aria-label="Ejemplos interactivos de soluciones">
 ${slides
@@ -193,67 +235,51 @@ ${spots.map(([index, x, y]) => `<a href="#${products[index].id}" style="left:${x
 </section>
 <nav class="strip" aria-label="Categorías"><div class="wrap">${categories.map(([id, key, name]) => `<a href="#${id}">${icon(key)}${name}${arrow}</a>`).join("")}</div></nav>
 <section class="wrap block" id="soluciones">
-<div class="split reveal"><div><p class="label">Soluciones</p><h2>De la calle<br> a la pantalla<i>.</i></h2></div><p>Que te encuentren en Google, te escriban desde la vereda o dejen una reseña al salir. Elige por dónde empezar.</p></div>
+<div class="split reveal"><div><p class="label">Soluciones</p><h2>De la calle<br> a la pantalla<i>.</i></h2></div><p>Placas QR, presencia en Google y páginas web en un solo lugar. Compara los precios y elige qué necesita tu negocio.</p></div>
 <div class="catalog">
 <figure class="overview" hidden>${scene("portada", packs[0].alt)}<figcaption>${demo}</figcaption></figure>
 ${products
   .map(
     (p, i) => `<article id="${p.id}" class="product ${i === 0 ? "active" : ""}">
-<h3><button aria-expanded="${i === 0}" aria-controls="panel-${p.id}"><small>0${i + 1}</small>${p.name}${icon("plus")}</button></h3>
+<h3><button aria-expanded="${i === 0}" aria-controls="panel-${p.id}"><span>${p.name}</span><span class="row-price">${p.prefix ? `<small>${p.prefix}</small>` : ""}${money(p.price)}</span>${icon("plus")}</button></h3>
 <div id="panel-${p.id}" ${i ? "hidden" : ""}>
 <figure>${photo(p)}<figcaption>${demo}</figcaption></figure>
 <p class="label">${p.group}</p><p>${p.text}</p>${details(p)}
 </div></article>`,
   )
   .join("")}</div>
-<p class="note">${costs}</p></section>
+<p class="note">Valores en pesos chilenos (CLP). ${costs}</p></section>
 <section class="night block" id="packs"><div class="wrap">
 <p class="label">Packs comerciales</p><h2 class="reveal">Mejor en conjunto<i>.</i></h2>
 <div class="packs">${packs.map(pack).join("")}</div>
-<p class="note">* Ahorro de referencia para el alcance inicial.${biz.integralApproved ? "" : " Precio del pack integral sujeto a aprobación comercial."} ${costs} Imágenes ilustrativas con QR de demostración sin funcionamiento.</p>
+<p class="note">* Ahorro de referencia para el alcance inicial.${biz.integralApproved ? "" : " Precio del pack integral sujeto a aprobación comercial."} ${costs} Las imágenes son ilustrativas y los QR no funcionan.</p>
 </div></section>
 <section class="block" id="ejemplos">
-<div class="wrap"><p class="label">Personalización</p><div class="gallerybar"><h2 class="reveal">Así se vería tu marca<i>.</i></h2>${controls("Diseño")}</div></div>
+<div class="wrap"><p class="label">Personalización</p><div class="gallerybar"><h2 class="reveal">Así se vería tu marca<i>.</i></h2><div class="gallery-controls">${controls("Diseño")}</div></div></div>
 <div class="rail" tabindex="0" aria-label="Ejemplos de personalización" role="region">
-${examples.map(([key, name, line, id]) => `<a href="#cotizar" data-select="extra-${id}" aria-label="${name} ${line}. Solicitar cotización">${scene(key, line)}<div><strong>${name}</strong> ${line}${arrow}</div></a>`).join("")}</div>
-<p class="note wrap">${demo}</p>
+${gallery.map(example).join("")}</div>
+<div class="gallery-foot wrap"><p class="note">Ejemplos de personalización · QR ilustrativos</p><div class="track" aria-hidden="true"></div></div>
 <div class="wrap split extras" id="extras"><div><p class="label">Más servicios</p><h2>Otras formas de conectar<i>.</i></h2></div>
 <div>${extras.map((p) => `<a href="#cotizar" data-select="${p.id}">${p.name}<span>Solicitar cotización ${arrow}</span></a>`).join("")}</div></div>
 </section>
-<section class="process block" id="proceso"><div class="wrap split">
-<div><p class="label">Cómo funciona</p><h2>De la idea<br> a tu negocio.</h2><a href="#cotizar" class="btn dark">Solicitar una propuesta ${arrow}</a></div>
+<section class="process night block" id="proceso"><div class="wrap">
+<p class="label">Cómo funciona</p>
+<div class="process-title"><h2>De la idea a tu negocio<i>.</i></h2>${quote(guidance, "Necesito orientación")}</div>
 <ol>${steps.map(([t, d], i) => `<li class="reveal"><b>0${i + 1}</b><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol>
 </div></section>
 <section class="wrap block split" id="faq"><div><p class="label">Preguntas frecuentes</p><h2>Antes de<br> empezar<i>.</i></h2></div>
 <div>${faqs.map(([q, a]) => `<details><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join("")}</div></section>
 <section class="night block" id="cotizar"><div class="wrap split">
 <div><p class="label">Contacto y cotización</p><h2>Hablemos de tu negocio<i>.</i></h2>
-<p>${biz.endpoint ? "Selecciona lo que te interesa y envíanos tus datos." : "Puedes preparar y descargar tu solicitud. El envío aún no está habilitado y tus datos se quedan en este dispositivo."}</p>
-${biz.email ? `<a class="link" href="mailto:${biz.email}">${biz.email}</a>` : ""}
-${biz.whatsapp ? `<a class="link" href="https://wa.me/${biz.whatsapp}">WhatsApp ${arrow}</a>` : ""}
+<p>Cuéntanos qué necesitas. Trabajamos contigo para adaptar la solución a tu marca y revisamos el diseño antes de producir.</p>
+${biz.endpoint ? "" : '<p class="trial"><strong>Modo de prueba</strong> Puedes descargar tu solicitud. Tus datos quedan en tu dispositivo y no se envían a PuntoVisible.</p>'}
+${biz.whatsapp ? `<a class="link whatsapp" href="https://wa.me/${biz.whatsapp}">Consultar por WhatsApp ${arrow}</a>` : ""}
 </div>
-<form data-endpoint="${biz.endpoint}" method="post">
-<fieldset><legend>¿Qué te interesa?</legend>
-${[...products, ...packs, ...extras].map((p) => `<label><input type="checkbox" name="servicios" value="${p.name}" id="pick-${p.id}">${p.name}</label>`).join("")}
-</fieldset>
-<div class="fields">
-${[
-  ["Nombre", "text", "name"],
-  ["Nombre del negocio", "text", "organization"],
-  ["Comuna", "text", "address-level2"],
-  ["Correo electrónico", "email", "email"],
-  ["WhatsApp", "tel", "tel"],
-]
-  .map(
-    ([label, type, auto]) =>
-      `<label>${label}<input required type="${type}" name="${label}" autocomplete="${auto}" maxlength="120" ${type === "tel" ? 'pattern="[+0-9 ()\\-]{8,22}" title="Ingresa tu número con código de país"' : ""}></label>`,
-  )
-  .join("")}
-<label>Información adicional (opcional)<textarea name="Información adicional" rows="3" maxlength="2000"></textarea></label>
-</div><button class="btn" type="submit" disabled>${biz.endpoint ? "Enviar solicitud" : "Descargar solicitud"} ${icon(biz.endpoint ? "arrow" : "down")}</button>
-<p role="status"></p></form></div></section>
+${inquiry()}</div></section>
 </main>
-<footer class="night"><div class="wrap">${logo(true)}<span>© PuntoVisible · Chile</span><a href="#inicio">Volver arriba ${icon("down")}</a></div></footer>
+<footer class="night"><div class="wrap">${logo(true)}<span>© PuntoVisible · Chile</span>
+${contacts.length ? `<nav aria-label="Contacto y condiciones">${contacts.map(([url, label]) => `<a href="${url}">${label}</a>`).join("")}</nav>` : ""}
+<a href="#inicio">Volver arriba ${icon("down")}</a></div></footer>
 <dialog aria-label="Ficha comercial"><div><a target="_blank" rel="noopener">Ampliar ficha ${arrow}</a><button aria-label="Cerrar ficha" class="circle">${icon("plus")}</button></div><img alt=""></dialog>
 </body></html>`;
 }
