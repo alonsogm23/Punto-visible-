@@ -41,7 +41,7 @@ def navigation(page):
         assert not page.is_visible("#options")
         assert not page.is_visible("#menu") or not page.is_visible("#nav")
 
-    for link in page.locator(".logo, .strip a, .bar .btn, .intro a, footer a[href^='#']").all():
+    for link in page.locator(".logo, .strip a, .bar .btn[href^='#'], .intro a, footer a[href^='#']").all():
         follow(page, link)
 
     for target in ("#integral", "#placas", "#web"):
@@ -158,6 +158,8 @@ def inquiry(page):
     page.fill("#contact", "+56 9 0000 0000")
     page.fill('[autocomplete="organization"]', "Pyme de prueba")
     page.fill("textarea", "Información de prueba")
+    msg = page.eval_on_selector(".whatsapp", "a=>new URL(a.href).searchParams.get('text')")
+    assert "Pack de dos placas" in msg and "Pyme de prueba" not in msg and "0000" not in msg
     text = download(page)
     for value in ("+56 9 0000 0000", "Información de prueba", "Pyme de prueba",
                   "Pack de dos placas", "Pack Digital + Señalética"):
@@ -187,7 +189,7 @@ def check(browser, width, height):
     check_width(page)
     assert page.evaluate("document.getAnimations().length===0")
     assert page.locator('meta[name=robots]').get_attribute("content") == "noindex"
-    assert page.evaluate("""[...document.links].every(a=>a.hash ?
+    assert page.evaluate("""[...document.links].every(a=>a.hostname === "wa.me" ? /^[0-9]+$/.test(a.pathname.slice(1)) : a.protocol === "mailto:" ? a.href === "mailto:contacto@puntovisible.cl" : a.hash ?
         document.getElementById(a.hash.slice(1)) : a.pathname.endsWith("/") && a.origin === location.origin)""")
     assert page.locator(".starting strong").inner_text() == "$19.990 CLP"
     assert page.locator("#proceso li").count() == 3

@@ -1,8 +1,8 @@
 export const business = {
   origin: "https://puntovisible.cl",
-  email: "",
-  whatsapp: "", // E.164 sin signo +
-  endpoint: "", // URL HTTPS que acepte JSON y confirme con 2xx
+  email: "contacto@puntovisible.cl",
+  whatsapp: "34614033763", // E.164 sin signo +
+  endpoint: "https://puntovisible.cl/api/cotizaciones", // URL HTTPS que acepte JSON y confirme con 2xx
   instagram: "",
   privacyUrl: "",
   termsUrl: "",

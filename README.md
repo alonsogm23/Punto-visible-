@@ -40,7 +40,15 @@ pyftsubset ruta-original.woff2 --flavor=woff2 --unicodes=U+0000-00FF,U+0100-017F
 
 ## Recepción de solicitudes
 
-Sin endpoint, el formulario prepara un TXT local. No guarda datos en el servidor. Para habilitar la recepción, configura un servicio HTTPS con validación de datos, protección contra abuso y política de privacidad. Habilita CORS para el dominio final si corresponde. El endpoint público recibe POST de tipo application/json. Las claves son «Nombre de contacto», «Nombre del negocio» (opcional), «WhatsApp o correo electrónico» (una sola vía de contacto), «Información adicional» (opcional) y «servicios» (lista de nombres que admite «Necesito orientación»). Debe responder 2xx únicamente después de aceptar la solicitud y 4xx o 5xx en caso de error. No debe redirigir. El navegador espera hasta 15 segundos. Prueba la recepción real y los errores antes del lanzamiento. Ninguna clave privada debe aparecer en el cliente.
+El sitio público envía las cotizaciones a /api/cotizaciones por HTTPS desde el mismo origen. Las vistas locales y de GitHub Pages solo descargan un TXT. El correo público contacto@puntovisible.cl recibe mensajes directos mediante Email Routing. Las solicitudes del formulario se entregan directamente al mismo correo de destino verificado.
+
+Para desplegar cloudflare/worker.js, conserva el módulo index.js y estos tres recursos de Cloudflare.
+
+- QUOTES es un enlace send_email restringido al destino verificado.
+- QUOTE_TO es un secret_text con ese mismo destino. Mantén su valor fuera del repositorio. Al cambiar el destinatario, actualiza ambos recursos y la regla de Email Routing.
+- QUOTE_LIMIT es un enlace ratelimit de 5 solicitudes por minuto por IP. Conserva su identificador de espacio de nombres en los despliegues.
+
+La validación de servicios debe coincidir con src/catalog.js. El Worker solo confirma la solicitud tras recibir un identificador de mensaje. La aceptación del correo y la entrega en bandeja son comprobaciones separadas. Un error conserva los campos y el enlace al correo sirve como alternativa.
 
 ## Pruebas
 
@@ -48,7 +56,7 @@ Con Python 3, Playwright para Python y Chromium instalados, ejecuta `npm test`. 
 
 ## Lanzamiento comercial
 
-1. Configura los canales de contacto y el endpoint HTTPS. Prueba la recepción real y los errores antes del lanzamiento. El precio inicial del pack integral ya está aprobado.
+1. Para un alojamiento independiente configura los canales adicionales y conserva el envío por HTTPS. Prueba la recepción real y los errores antes del cambio. El precio inicial del pack integral ya está aprobado.
 2. Verifica los textos de privacidad y condiciones, el dominio y los registros DNS del alojamiento elegido. Configura el dominio final en business.origin sin barra final.
 3. Para publicar directamente en un alojamiento comercial, usa `npm ci` y `npm run release`. Si falla, descarta el dist anterior. Esta compilación retira noindex y habilita robots.txt para el dominio final. No publiques la raíz del repositorio.
 4. Si cambia el alojamiento, verifica HTTPS, redirecciones, URL canónicas, imágenes, mapa del sitio y recepción de una solicitud antes de retirar la versión previa. Mantén noindex en el origen de prueba.

@@ -34,3 +34,6 @@
   .detail footer .wrap, .detail footer nav { align-items: flex-start; flex-direction: column; gap: 5px }
   .advice > div { margin-top: 1.5rem }
 }
+
+.offer .sheet-link { text-decoration: underline; text-underline-offset: .2em; font-weight: 600 }
+.offer .actions .link { min-height: 44px }

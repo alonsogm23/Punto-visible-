@@ -10,13 +10,103 @@ const indexTag = '<meta name="robots" content="index, follow, max-image-preview:
 const shortCache = "public, max-age=60, must-revalidate";
 const robots = "User-agent: *\nAllow: /\nSitemap: https://" + site + "/sitemap.xml\n";
 
+
+// Only the public .cl site may submit. QUOTE_TO is a Worker secret and the
+// email binding is restricted to that one verified recipient in Cloudflare.
+const sender = "contacto@puntovisible.cl";
+const services = new Set([
+  "Placa exterior para WhatsApp", "Placa de reseñas en Google",
+  "Perfil de Negocio en Google", "Desarrollo de página web",
+  "Pack de dos placas", "Pack Digital + Señalética",
+  "Configuración de WhatsApp Business", "Optimización de perfiles existentes en Google",
+  "Catálogos digitales", "Placas QR personalizadas", "Placas para Instagram",
+  "Soluciones de comunicación visual", "Necesito orientación",
+]);
+const fields = ["Nombre de contacto", "Nombre del negocio", "WhatsApp o correo electrónico", "Información adicional"];
+const emailPattern = /^[a-zA-Z0-9_%+'-]+(?:\.[a-zA-Z0-9_%+'-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$/;
+const maxBytes = 16384;
+async function parseRequest(req) {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  let length = 0;
+  const bytes = new Uint8Array(maxBytes);
+  for (;;) {
+    const {value, done} = await reader.read();
+    if (done) break;
+    if (length + value.byteLength > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    bytes.set(value, length);
+    length += value.byteLength;
+  }
+  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes.subarray(0,length)));
+}
+async function submitQuote(request, env) {
+  const reply = (status, data = {ok:false}) => Response.json(data, {
+    status, headers:{"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
+      ...(status === 429 ? {"Retry-After":"60"} : {})}
+  });
+  if (request.headers.get("Origin") !== "https://" + site) return reply(403);
+  if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") return reply(415);
+  if (Number(request.headers.get("Content-Length")) > maxBytes) return reply(413);
+  let data;
+  try { data = await parseRequest(request); } catch { return reply(400); }
+  if (!data || typeof data !== "object" || Array.isArray(data) || data.website ||
+      !Object.keys(data).every(k => fields.includes(k) || k === "servicios" || k === "website")) return reply(400);
+  const items = data.servicios;
+  if (!Array.isArray(items) || !items.length || items.length > services.size ||
+      items.some(t=>!services.has(t)) || new Set(items).size !== items.length) return reply(422);
+  const values = fields.map(k => data[k] ?? "");
+  if (values.some((v,i)=> typeof v !== "string" || v.length > [120,120,254,2000][i] ||
+    /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v) || (i !== 3 && /[\r\n]/.test(v)))) return reply(422);
+  const [name, company, contact, note] = values.map(v=>v.trim());
+  const isEmail = emailPattern.test(contact);
+  const isPhone = /^\+?[0-9 ()-]+$/.test(contact) && /^\d{8,15}$/.test(contact.replace(/\D/g,""));
+  if (!name || !(isEmail || isPhone)) return reply(422);
+  const code = "PV-" + crypto.randomUUID().slice(0,8).toUpperCase();
+  const lines = [
+    "Solicitud de cotización " + code,
+    "Nombre: " + name,
+    company && "Negocio: " + company,
+    (isEmail ? "Correo: " : "WhatsApp: ") + contact,
+    "Servicios solicitados", ...items.map(s=>"• " + s),
+    note && "Información adicional\n" + note,
+    "Enviada desde puntovisible.cl",
+  ].filter(Boolean);
+  const text = lines.join("\n\n");
+  const escaped = text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  try {
+    if (!env?.QUOTE_TO || !env?.QUOTES || !env?.QUOTE_LIMIT) return reply(503);
+    const limit = await env.QUOTE_LIMIT.limit({key:request.headers.get("CF-Connecting-IP") || "unknown"});
+    if (!limit.success) return reply(429);
+    const sent = await env.QUOTES.send({
+      from:{email:sender,name:"PuntoVisible"}, to:env.QUOTE_TO,
+      subject:"Nueva cotización · " + items[0] + " · " + code,
+      text, html:'<div style="font:16px/1.5 sans-serif;color:#17212b">' + escaped.replace(/\r\n?|\n/g,"<br>") + '</div>',
+      ...(isEmail ? {replyTo:contact} : {}),
+    });
+    if (!sent?.messageId) return reply(503);
+    return reply(200,{ok:true,code});
+  } catch {
+    // Do not log addresses, message content or service errors containing PII.
+    console.error("quote_delivery_failed");
+    return reply(503);
+  }
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const head = request.method === "HEAD";
     const fail = (status, msg, extra = {}) => new Response(head ? null : msg, {
       status, headers: { "Content-Type":"text/plain; charset=utf-8", "Cache-Control":"no-store", ...extra }
     });
+    if (url.pathname === "/api/cotizaciones") {
+      if (request.method !== "POST") return fail(405,"Método no permitido.",{Allow:"POST"});
+      if (url.origin !== "https://" + site || url.search) return fail(403,"Origen no permitido.");
+      return submitQuote(request, env);
+    }
     if (!head && request.method !== "GET") return fail(405,"Método no permitido.",{Allow:"GET, HEAD"});
     const missing = () => fail(404,"Página no encontrada.");
     if (url.hostname !== site && url.hostname !== "www." + site) return missing();

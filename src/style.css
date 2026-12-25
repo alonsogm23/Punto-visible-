@@ -1585,3 +1585,7 @@ footer .service-links { padding-block: 24px; gap: 6px 24px }
 @media (max-width: 760px) {
   footer .service-links { align-items: flex-start; flex-direction: column }
 }
+
+.contact-email { text-decoration: underline; text-underline-offset: .25em; overflow-wrap: anywhere }
+form .form-notice:not(:empty) { font-size: 14px; color: #d4dbe3; margin: 0 0 18px }
+form [role="status"]:not(:empty) { padding: .8em 1em; border-left: 2px solid var(--orange); background: #ffffff0b; overflow-wrap: anywhere }

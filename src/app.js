@@ -264,10 +264,17 @@
   window.addEventListener("pageshow", updateSelection);
   pickFromDetail();
   updateSelection();
+  // Local and GitHub previews never transmit form data.
+  if (form.dataset.endpoint && new URL(form.dataset.endpoint).origin !== location.origin) {
+    form.dataset.endpoint = "";
+    submit.textContent = "Descargar solicitud";
+    $(".form-notice", form).textContent =
+      "Vista de prueba. Solo se descargará un archivo en este dispositivo. Para enviar la solicitud, entra a puntovisible.cl.";
+  }
   function validateFields() {
     name.setCustomValidity(name.value.trim() ? "" : "Escribe tu nombre.");
     const value = contact.value.trim();
-    const email = /^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/.test(value);
+    const email = /^[a-zA-Z0-9_%+'-]+(?:\.[a-zA-Z0-9_%+'-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$/.test(value);
     const phone =
       /^\+?[0-9 ()-]+$/.test(value) &&
       /^\d{8,15}$/.test(value.replace(/\D/g, ""));
@@ -281,6 +288,7 @@
   });
   form.onsubmit = async (e) => {
     e.preventDefault();
+    if (submit.disabled) return;
     if (!$("[name=servicios]:checked")) {
       selectionError.textContent =
         "Elige un servicio o marca «Necesito orientación».";
@@ -315,6 +323,7 @@
       return;
     }
     submit.disabled = true;
+    form.setAttribute("aria-busy", "true");
     status.textContent = "Enviando…";
     try {
       const response = await fetch(form.dataset.endpoint, {
@@ -324,12 +333,23 @@
         signal: AbortSignal.timeout(15000),
         redirect: "error",
       });
+      if (response.status === 429) {
+        status.textContent = "Hubo varios intentos. Espera un minuto o escríbenos a contacto@puntovisible.cl.";
+        return;
+      }
       if (!response.ok) throw Error();
-      status.textContent = "Solicitud enviada.";
+      const confirmation = await response.json();
+      if (confirmation.ok !== true || !/^PV-[A-F0-9]{8}$/.test(confirmation.code)) throw Error();
+      form.reset();
+      picker.open = false;
+      updateSelection();
+      status.textContent = "¡Gracias! Tu solicitud fue enviada. Código " + confirmation.code +
+        ". Te responderemos por el medio de contacto que indicaste.";
     } catch {
       status.textContent =
-        "No pudimos confirmar el envío. Conservamos los datos en el formulario.";
+        "No pudimos confirmar el envío. Tus datos siguen aquí. Intenta de nuevo o escríbenos a contacto@puntovisible.cl.";
     } finally {
+      form.removeAttribute("aria-busy");
       submit.disabled = false;
     }
   };

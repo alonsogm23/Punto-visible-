@@ -145,8 +145,10 @@ function example({ image, business, caption, service, caseUrl }) {
   </a>`;
 }
 
+const chatUrl = biz.whatsapp && "https://wa.me/" + biz.whatsapp + "?text=" +
+  encodeURIComponent("Hola, vi la página de PuntoVisible y me gustaría cotizar para mi negocio.");
 const contacts = [
-  [biz.whatsapp && `https://wa.me/${biz.whatsapp}`, "WhatsApp Business"],
+  [chatUrl, "WhatsApp"],
   [biz.email && `mailto:${biz.email}`, biz.email],
   [biz.instagram, "Instagram"],
   [biz.privacyUrl, "Política de privacidad"],
@@ -177,6 +179,8 @@ function inquiry() {
       <label>WhatsApp o correo electrónico<input id="contact" name="WhatsApp o correo electrónico" required autocapitalize="off" spellcheck="false" maxlength="254"></label>
       <label>Información adicional <span>(opcional)</span><textarea name="Información adicional" rows="3" maxlength="2000"></textarea></label>
     </div>
+    <label hidden aria-hidden="true">Deja este campo vacío<input name="website" type="text" autocomplete="off" tabindex="-1"></label>
+    <p class="form-notice">${biz.endpoint ? 'Usaremos tus datos para responder esta solicitud y preparar tu cotización.' : ''}</p>
     <button class="btn" type="submit" disabled>${biz.endpoint ? "Enviar solicitud" : "Descargar solicitud"} ${icon(biz.endpoint ? "arrow" : "down")}</button>
     <p role="status"></p>
   </form>`;
@@ -196,7 +200,7 @@ export function render(release) {
     .join("")}<a href="#extras">Más servicios</a></div></div>
 <a href="#packs">Packs</a><a href="#proceso">Cómo funciona</a><a href="#faq">Preguntas frecuentes</a>
 </nav>
-<a class="btn dark" href="#cotizar">Cotizar ahora ${arrow}</a>
+${chatUrl ? `<a class="btn dark" href="${chatUrl}" aria-label="Contactar a PuntoVisible por WhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>` : `<a class="btn dark" href="#cotizar">Cotizar ahora ${arrow}</a>`}
 <button id="menu" aria-label="Menú" aria-controls="nav" aria-expanded="false">${icon("menu")}</button>
 </div></header>
 <main id="contenido">
@@ -260,8 +264,9 @@ ${gallery.map(example).join("")}</div>
 <section class="night block" id="cotizar"><div class="wrap split">
 <div><p class="label">Contacto y cotización</p><h2>Hablemos de tu negocio<i>.</i></h2>
 <p>Cuéntanos qué necesitas. Trabajamos contigo para adaptar la solución a tu marca y revisamos el diseño antes de producir.</p>
+${biz.email ? `<p class="trial"><strong>¿Prefieres escribirnos?</strong><a class="contact-email" href="mailto:${biz.email}">${biz.email}</a></p>` : ""}
 ${biz.endpoint ? "" : '<p class="trial"><strong>Solicitud descargable</strong> Puedes preparar tu solicitud y guardarla en tu dispositivo. El formulario todavía no envía datos a PuntoVisible.</p>'}
-${biz.whatsapp ? `<a class="link whatsapp" href="https://wa.me/${biz.whatsapp}">Consultar por WhatsApp ${arrow}</a>` : ""}
+${biz.whatsapp ? `<a class="link whatsapp" href="${chatUrl}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ${arrow}</a>` : ""}
 </div>
 ${inquiry()}</div></section>
 </main>

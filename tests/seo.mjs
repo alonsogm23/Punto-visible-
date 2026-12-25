@@ -46,11 +46,17 @@ try {
     descriptions.add(html.match(/name="description" content="(.+?)"/)[1]);
     const graph = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1])["@graph"];
     assert.equal(graph[2].url,url);
+    const chats = [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map(m=>new URL(m[1]));
+    if (business.whatsapp) {
+      assert.ok(chats.length >= (i ? 1 : 3));
+      assert.ok(chats.every(link=>link.pathname === "/" + business.whatsapp && link.searchParams.get("text")));
+      if (i) assert.ok(chats[0].searchParams.get("text").includes(products[i-1].name));
+    }
     if (i) {
       const p = products[i-1];
       assert.equal(graph[3].offers.price ?? graph[3].offers.priceSpecification.minPrice,p.price);
       assert.equal(graph[3].offers.priceCurrency,"CLP");
-      assert.ok(html.includes('href="../#cotizar-' + p.id + '"') || business.whatsapp);
+      assert.ok(html.includes('href="../#cotizar-' + p.id + '"'));
       assert.equal((await request(url.slice(0,-1))).headers.get("location"),url);
     }
     const head = await request(url,{method:"HEAD"});

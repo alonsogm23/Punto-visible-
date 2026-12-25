@@ -77,8 +77,8 @@ ${release ? '<meta name="robots" content="max-image-preview:large">' : previewTa
 <meta property="og:image" content="${home + image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}favicon.ico"><link rel="icon" href="${base}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${base}favicon-180.png">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${base}fuentes/Manrope/Manrope_700Bold.woff2">
-<link rel="stylesheet" href="${base}fuentes/fuentes.css"><link rel="stylesheet" href="${base}style.css">
+<link rel="stylesheet" href="${base}fuentes/fuentes.css"><link rel="stylesheet" href="${base}style.css?v=correo1">
 <script type="application/ld+json">${graph(p, title, description, url)}</script>
-${p ? '<link rel="stylesheet" href="../service.css">' : '<script defer src="app.js"></script>'}
+${p ? '<link rel="stylesheet" href="../service.css">' : '<script defer src="app.js?v=correo1"></script>'}
 </head>`;
 }
