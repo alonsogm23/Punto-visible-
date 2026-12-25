@@ -18,7 +18,7 @@ const port = Number(process.env.PORT || 4173);
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
-    const file = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+    const file = url.pathname.slice(1) + (url.pathname.endsWith("/") ? "index.html" : "");
     try {
       const data = await readFile(path.join("dist", file));
       res.writeHead(200, {

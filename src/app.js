@@ -251,7 +251,18 @@
     if (event.key === "Escape" && picker.open) closePicker();
   });
   picker.addEventListener("change", updateSelection);
+  function pickFromDetail() {
+    const match = /^#cotizar-([a-z]+)$/.exec(location.hash);
+    const input = match && document.getElementById("pick-" + match[1]);
+    if (!input) return;
+    input.checked = true;
+    updateSelection();
+    history.replaceState(null, "", "#cotizar");
+    document.getElementById("cotizar").scrollIntoView();
+  }
+  window.addEventListener("hashchange", pickFromDetail);
   window.addEventListener("pageshow", updateSelection);
+  pickFromDetail();
   updateSelection();
   function validateFields() {
     name.setCustomValidity(name.value.trim() ? "" : "Escribe tu nombre.");

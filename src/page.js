@@ -1,3 +1,5 @@
+import { head, servicePath } from "./seo.js";
+import { services } from "./services.js";
 import {
   business as biz,
   products,
@@ -27,7 +29,7 @@ const money = (n) => "$" + n.toLocaleString("es-CL");
 const startingPrice = Math.min(...products.map((p) => p.price));
 const price = (p) =>
   `<div class="price">${p.prefix || ""} <strong>${money(p.price)}</strong> CLP</div>`;
-const quote = (p, label = "Solicitar cotización") =>
+const quote = (p, label = biz.endpoint ? "Solicitar cotización" : "Preparar cotización") =>
   `<a class="btn" aria-label="${label === p.name ? label : label + " de " + p.name}" href="#cotizar" data-select="${p.id}">${label} ${arrow}</a>`;
 const photo = (p, hero = false) =>
   `<img ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} src="${p.id}1200.webp" srcset="${p.id}440.webp 440w, ${p.id}680.webp 680w, ${p.id}1200.webp 1200w" sizes="(max-width:760px) 90vw, (min-width:1700px) 760px, 46vw" width="${p.crop[2]}" height="${p.crop[3]}" alt="${p.alt}">`;
@@ -181,24 +183,8 @@ function inquiry() {
 }
 
 export function render(release) {
-  const description =
-    "Señalética personalizada, placas QR para WhatsApp y reseñas, Perfil de Negocio en Google y desarrollo web para negocios en Chile.";
-  const title =
-    "PuntoVisible | Placas QR, presencia en Google y diseño web en Chile";
   return `<!DOCTYPE html>
-<html lang="es-CL"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title><meta name="description" content="${description}">
-${release ? "" : '<meta name="robots" content="noindex">'}
-<link rel="canonical" href="${biz.origin}/">
-<meta property="og:type" content="website"><meta property="og:title" content="${title}">
-<meta property="og:description" content="${description}"><meta property="og:url" content="${biz.origin}/">
-<meta property="og:image" content="${biz.origin}/social.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.ico"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="favicon-180.png">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="fuentes/Manrope/Manrope_700Bold.woff2">
-<link rel="stylesheet" href="fuentes/fuentes.css"><link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
-</head>
+<html lang="es-CL">${head(release)}
 <body id="inicio"><div class="progress" aria-hidden="true"></div>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header><div class="wrap bar">${logo()}
@@ -218,9 +204,9 @@ ${release ? "" : '<meta name="robots" content="noindex">'}
 <div class="intro">
 <p class="label">Señalética y soluciones digitales</p>
 <h1><span>Haz visible</span> <span>tu negocio<i>.</i></span></h1>
-<p class="lead">Ayuda a tus clientes a encontrar tu pyme en Google. Con una placa QR pueden escribirte por WhatsApp o dejar una reseña.</p>
+<p class="lead">Diseñamos placas QR y páginas web para pymes en Chile. Ayuda a tus clientes a encontrarte en Google, escribirte por WhatsApp y dejar una reseña.</p>
 <p class="starting">Soluciones personalizadas desde <strong>${money(startingPrice)} CLP</strong></p>
-<div class="actions"><a class="btn" href="#cotizar">Solicitar cotización ${arrow}</a>
+<div class="actions"><a class="btn" href="#cotizar">${biz.endpoint ? "Solicitar cotización" : "Preparar cotización"} ${arrow}</a>
 <a class="link" href="#soluciones">Ver soluciones ${icon("down")}</a></div>
 </div>
 <div class="showcase" role="region" aria-label="Ejemplos interactivos de soluciones">
@@ -244,7 +230,9 @@ ${products
 <h3><button aria-expanded="${i === 0}" aria-controls="panel-${p.id}"><span>${p.name}</span><span class="row-price">${p.prefix ? `<small>${p.prefix}</small>` : ""}${money(p.price)}</span>${icon("plus")}</button></h3>
 <div id="panel-${p.id}" ${i ? "hidden" : ""}>
 <figure>${photo(p)}<figcaption>${demo}</figcaption></figure>
-<p class="label">${p.group}</p><p>${p.text}</p>${details(p)}
+<p class="label">${p.group}</p><p>${p.text}</p>
+<a class="detail-link" href="${servicePath(p)}" aria-label="Ver detalles de ${p.name}">Ver detalles ${arrow}</a>
+${details(p)}
 </div></article>`,
   )
   .join("")}</div>
@@ -260,7 +248,7 @@ ${products
 ${gallery.map(example).join("")}</div>
 <div class="gallery-foot wrap"><p class="note">Ejemplos de personalización · QR ilustrativos</p><div class="track" aria-hidden="true"></div></div>
 <div class="wrap split extras" id="extras"><div><p class="label">Más servicios</p><h2>Otras formas de conectar<i>.</i></h2></div>
-<div>${extras.map((p) => `<a href="#cotizar" data-select="${p.id}">${p.name}<span>Solicitar cotización ${arrow}</span></a>`).join("")}</div></div>
+<div>${extras.map((p) => `<a href="#cotizar" data-select="${p.id}">${p.name}<span>${biz.endpoint ? "Solicitar cotización" : "Preparar cotización"} ${arrow}</span></a>`).join("")}</div></div>
 </section>
 <section class="process night block" id="proceso"><div class="wrap">
 <p class="label">Cómo funciona</p>
@@ -272,12 +260,14 @@ ${gallery.map(example).join("")}</div>
 <section class="night block" id="cotizar"><div class="wrap split">
 <div><p class="label">Contacto y cotización</p><h2>Hablemos de tu negocio<i>.</i></h2>
 <p>Cuéntanos qué necesitas. Trabajamos contigo para adaptar la solución a tu marca y revisamos el diseño antes de producir.</p>
-${biz.endpoint ? "" : '<p class="trial"><strong>Modo de prueba</strong> Puedes descargar tu solicitud. Tus datos quedan en tu dispositivo y no se envían a PuntoVisible.</p>'}
+${biz.endpoint ? "" : '<p class="trial"><strong>Solicitud descargable</strong> Puedes preparar tu solicitud y guardarla en tu dispositivo. El formulario todavía no envía datos a PuntoVisible.</p>'}
 ${biz.whatsapp ? `<a class="link whatsapp" href="https://wa.me/${biz.whatsapp}">Consultar por WhatsApp ${arrow}</a>` : ""}
 </div>
 ${inquiry()}</div></section>
 </main>
-<footer class="night"><div class="wrap">${logo(true)}<span>© PuntoVisible · Chile</span>
+<footer class="night">
+<nav class="wrap service-links" aria-label="Productos y servicios">${products.map(p => `<a href="${servicePath(p)}">${services[p.id].label} ${arrow}</a>`).join("")}</nav>
+<div class="wrap">${logo(true)}<span>© PuntoVisible · Chile</span>
 ${contacts.length ? `<nav aria-label="Contacto y condiciones">${contacts.map(([url, label]) => `<a href="${url}">${label}</a>`).join("")}</nav>` : ""}
 <a href="#inicio">Volver arriba ${icon("down")}</a></div></footer>
 <dialog aria-label="Ficha comercial"><div><a target="_blank" rel="noopener">Ampliar ficha ${arrow}</a><button aria-label="Cerrar ficha" class="circle">${icon("plus")}</button></div><img alt=""></dialog>

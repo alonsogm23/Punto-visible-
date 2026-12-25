@@ -41,7 +41,7 @@ def navigation(page):
         assert not page.is_visible("#options")
         assert not page.is_visible("#menu") or not page.is_visible("#nav")
 
-    for link in page.locator(".logo, .strip a, .bar .btn, .intro a, footer a").all():
+    for link in page.locator(".logo, .strip a, .bar .btn, .intro a, footer a[href^='#']").all():
         follow(page, link)
 
     for target in ("#integral", "#placas", "#web"):
@@ -187,8 +187,8 @@ def check(browser, width, height):
     check_width(page)
     assert page.evaluate("document.getAnimations().length===0")
     assert page.locator('meta[name=robots]').get_attribute("content") == "noindex"
-    assert page.evaluate("""[...document.links].every(a=>a.hash &&
-        document.getElementById(a.hash.slice(1)))""")
+    assert page.evaluate("""[...document.links].every(a=>a.hash ?
+        document.getElementById(a.hash.slice(1)) : a.pathname.endsWith("/") && a.origin === location.origin)""")
     assert page.locator(".starting strong").inner_text() == "$19.990 CLP"
     assert page.locator("#proceso li").count() == 3
     assert page.locator(".fields input[required]").count() == 2
@@ -244,7 +244,7 @@ def motion_and_touch(browser):
 
 
 assert "Disallow: /" in Path("dist/robots.txt").read_text()
-assert not Path("dist/sitemap.xml").exists()
+assert Path("dist/sitemap.xml").read_text().count("<loc>") == 5
 server = subprocess.Popen(["node", "src/serve.js"], env={**os.environ, "PORT": "4189"})
 try:
     with sync_playwright() as pw:

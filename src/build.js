@@ -1,7 +1,10 @@
-import { cp, writeFile, rm } from "node:fs/promises";
+import { cp, writeFile, rm, mkdir } from "node:fs/promises";
 import sharp from "sharp";
 import { business as biz, products, packs } from "./catalog.js";
 import { render } from "./page.js";
+
+import { sitemap, servicePath } from "./seo.js";
+import { renderService } from "./service-page.js";
 
 const release = process.argv.includes("--release");
 if (release && biz.integralSheetPrice !== biz.integralPrice)
@@ -23,7 +26,7 @@ await rm("dist", { recursive: true, force: true });
 await cp("public", "dist", { recursive: true });
 if (biz.integralSheetPrice !== biz.integralPrice)
   await rm("dist/fichas/" + packs[1].sheet + ".webp");
-for (const file of ["app.js", "style.css"])
+for (const file of ["app.js", "style.css", "service.css"])
   await cp("src/" + file, "dist/" + file);
 for (const item of all) {
   const [left, top, width, height] = item.crop;
@@ -52,10 +55,10 @@ await writeFile(
     ? "User-agent: *\nAllow: /\nSitemap: " + biz.origin + "/sitemap.xml\n"
     : "User-agent: *\nDisallow: /\n",
 );
-if (release)
-  await writeFile(
-    "dist/sitemap.xml",
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' +
-      biz.origin +
-      "/</loc></url></urlset>",
-  );
+for (const p of products) {
+  const directory = "dist/" + servicePath(p);
+  await mkdir(directory, { recursive: true });
+  await writeFile(directory + "index.html", renderService(p, release));
+}
+// Only list the canonical .cl URLs, even when building the GitHub preview.
+await writeFile("dist/sitemap.xml", sitemap());

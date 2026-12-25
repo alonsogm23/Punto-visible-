@@ -1567,3 +1567,21 @@ h1 {
     }
   }
 }
+
+.detail-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 6px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.product .detail-link + ul { margin-top: 4px }
+footer .service-links { padding-block: 24px; gap: 6px 24px }
+.service-links a { min-height: 44px }
+.service-links svg { transform: none; color: var(--orange) }
+@media (max-width: 760px) {
+  footer .service-links { align-items: flex-start; flex-direction: column }
+}

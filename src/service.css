@@ -1,0 +1,36 @@
+.detail .wrap { max-width: 1320px }
+.detail .logo img { height: auto }
+.detail .bar .link { margin: 0; font-size: clamp(13px,1.15vw,17px) }
+.crumb { display: flex; flex-wrap: wrap; gap: .75em; color: #485968; font-size: 14px; padding: 1.65rem 0 }
+.crumb a { text-decoration: underline; text-underline-offset: .25em }
+.offer, .scope { display: grid; grid-template-columns: 48% 45%; justify-content: space-between }
+.offer { align-items: center; padding: 1.2vw 0 5vw }
+.offer figure img { object-fit: cover; aspect-ratio: 1 / 1.04; height: auto; border-radius: 22px }
+.detail h1 { overflow-wrap: anywhere; font-size: clamp(40px,5vw,76px); line-height: 1.04; text-wrap: balance; letter-spacing: -.055em }
+.pitch { margin: 1.3em 0; max-width: 42ch; font-size: clamp(17px,1.36vw,22px); letter-spacing: -.02em }
+.detail .price strong { font-family: Manrope,sans-serif; font-size: clamp(24px,2.1vw,36px) }
+.cost-note { color: #475866; font-size: .92rem; max-width: 46ch }
+.offer .actions { margin-top: 1.65rem }
+.detail h2 { font-size: clamp(28px,2.65vw,43px); letter-spacing: -.04em; text-wrap: balance }
+.scope, .advice { padding-block: clamp(36px,4.2vw,70px); border-top: 1px solid var(--rule) }
+.scope p, .advice p { margin-top: 1em; max-width: 58ch }
+.scope ul { margin-bottom: 0 }
+.advice > div { display: grid; gap: 4.5%; grid-template-columns: repeat(3,1fr); margin-top: 2rem }
+.advice h3 { font-size: clamp(21px,1.75vw,28px); letter-spacing: -.03em }
+.detail footer a { min-height: 44px }
+@media (max-width:760px) {
+  .detail .bar { gap: 10px }
+  .detail .bar .logo { width: min(41vw,172px) }
+  .detail .bar .link { letter-spacing: -.04em }
+  .crumb { font-size: 12px; padding-block: 18px 26px; gap: .52em }
+  .offer, .scope, .advice > div { grid-template-columns: 100%; gap: 30px }
+  .detail h1 { font-size: clamp(35px,10.5vw,58px) }
+  .offer { padding: 0 0 30px }
+  .offer .label { margin-bottom: 16px }
+  .offer .actions { gap: 18px; margin-top: 20px }
+  .offer .actions .btn { flex: 0 1 auto; padding: 15px 19px }
+  .offer figure img { aspect-ratio: 1.1; border-radius: 14px }
+  .detail .price { margin-block: 0 8px }
+  .detail footer .wrap, .detail footer nav { align-items: flex-start; flex-direction: column; gap: 5px }
+  .advice > div { margin-top: 1.5rem }
+}

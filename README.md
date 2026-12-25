@@ -1,10 +1,16 @@
 # PuntoVisible
 
-Sitio comercial de una página, en español de Chile. HTML estático generado con Node, CSS y JavaScript nativo. Sharp prepara versiones WebP a partir de las fotos de las fichas y la imagen para redes. No hay llamadas de terceros al cargar la página.
+Catálogo en español de Chile, con una portada y cuatro páginas de servicios. HTML estático generado con Node, CSS y JavaScript nativo. Sharp prepara versiones WebP a partir de las fotos de las fichas y la imagen para redes. No hay llamadas de terceros al cargar la página.
 
 ## Vista de prueba
 
 Cada actualización de main ejecuta .github/workflows/pages-preview.yml. GitHub Pages publica solo dist en https://alonsogm23.github.io/Punto-visible-/ con la directiva noindex. Es una página pública. La directiva no controla el acceso al contenido.
+
+## Dominio público
+
+El Worker puntovisible-web entrega el catálogo en https://puntovisible.cl/ y redirige www a ese dominio. El código de cloudflare/worker.js se despliega por separado, después del sitio estático. El Worker permite el rastreo en robots.txt y reemplaza solo la etiqueta de vista previa en las rutas públicas con URL canónica coincidente. La copia de GitHub conserva noindex. No conectes el dominio directamente en GitHub Pages mientras se use este origen.
+
+Los textos de las fichas están en src/services.js. El mapa del sitio y los datos estructurados se generan desde src/seo.js. Si cambias una ruta, actualiza el conjunto pages del Worker y añade una redirección permanente desde la anterior. Tras npm run build, ejecuta node tests/seo.mjs para comprobar ambas versiones. Al publicar revisa también robots.txt, sitemap.xml, la portada y las fichas en el dominio público.
 
 ## Desarrollo local
 
@@ -44,6 +50,5 @@ Con Python 3, Playwright para Python y Chromium instalados, ejecuta `npm test`. 
 
 1. Configura los canales de contacto y el endpoint HTTPS. Prueba la recepción real y los errores antes del lanzamiento. El precio inicial del pack integral ya está aprobado.
 2. Verifica los textos de privacidad y condiciones, el dominio y los registros DNS del alojamiento elegido. Configura el dominio final en business.origin sin barra final.
-3. Ejecuta `npm ci` y `npm run release`. Si falla, no subas un dist anterior. Esta compilación crea robots.txt y sitemap.xml y retira noindex.
-4. Solo al lanzar, cambia el paso de compilación de Pages de `npm run build` a `npm run release` o usa Vercel con Node 24, compilación `npm run release` y salida dist. No publiques la raíz del repositorio.
-5. Conecta puntovisible.cl, activa HTTPS y verifica la URL canónica, social.jpg, sitemap.xml, las seis fichas, los canales de contacto y la recepción de una solicitud de prueba.
+3. Para publicar directamente en un alojamiento comercial, usa `npm ci` y `npm run release`. Si falla, descarta el dist anterior. Esta compilación retira noindex y habilita robots.txt para el dominio final. No publiques la raíz del repositorio.
+4. Si cambia el alojamiento, verifica HTTPS, redirecciones, URL canónicas, imágenes, mapa del sitio y recepción de una solicitud antes de retirar la versión previa. Mantén noindex en el origen de prueba.
