@@ -8,7 +8,7 @@ export const services = {
     description: "Placa acrílica personalizada para que te escriban por WhatsApp desde la entrada de tu local. Incluye diseño con tu logo y cuatro distanciadores.",
     intro: "Si alguien pasa por tu local después del cierre, puede escanear la placa y abrir una conversación con tu negocio sin guardar el número.",
     extra: ["Cuatro distanciadores para el montaje en muro"],
-    note: "El despacho se cotiza según tu comuna.",
+    note: "Despacho no incluido; se cotiza por separado según tu comuna.",
     question: "¿Dónde conviene instalarla?",
     answer: "Elige un punto de la entrada donde una persona pueda detenerse sin bloquear el paso. Antes de fijar la placa, prueba el QR con la puerta cerrada y desde la vereda. Si hay un vidrio, revisa que los reflejos no tapen el código.",
     tips: [
@@ -25,7 +25,7 @@ export const services = {
     label: "Placa para reseñas de Google",
     description: "Placa acrílica de sobremesa con tu logo y un código QR que abre las reseñas de tu negocio en Google. Para el mesón, la caja o la recepción.",
     intro: "En la caja o en recepción, tus clientes pueden abrir el formulario de reseñas de tu negocio sin buscar el nombre ni elegir entre sucursales.",
-    note: "El despacho se cotiza según tu comuna.",
+    note: "Despacho no incluido; se cotiza por separado según tu comuna.",
     question: "¿Qué enlace necesita el código QR?",
     answer: "Necesitamos el enlace para dejar una reseña en tu Perfil de Negocio en Google. Si tienes más de un local, revisa el nombre y la dirección de la sucursal que aparece al abrirlo. Así cada opinión llega a la ficha correcta.",
     tips: [

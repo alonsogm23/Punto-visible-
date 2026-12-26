@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 BASE = "http://127.0.0.1:4189/"
 SIZES = [(320, 640), (375, 812), (390, 844), (768, 1024),
          (1024, 768), (1280, 800), (1440, 900), (1920, 1080)]
-PRICES = {"whatsapp": "$29.990", "resenas": "$19.990",
+PRICES = {"whatsapp": "$24.990", "resenas": "$16.990",
           "google": "$24.990", "web": "$85.000"}
 
 
@@ -191,7 +191,7 @@ def check(browser, width, height):
     assert page.locator('meta[name=robots]').get_attribute("content") == "noindex"
     assert page.evaluate("""[...document.links].every(a=>a.hostname === "wa.me" ? /^[0-9]+$/.test(a.pathname.slice(1)) : a.protocol === "mailto:" ? a.href === "mailto:contacto@puntovisible.cl" : a.hash ?
         document.getElementById(a.hash.slice(1)) : a.pathname.endsWith("/") && a.origin === location.origin)""")
-    assert page.locator(".starting strong").inner_text() == "$19.990 CLP"
+    assert page.locator(".starting strong").inner_text() == "$16.990 CLP"
     assert page.locator("#proceso li").count() == 3
     assert page.locator(".fields input[required]").count() == 2
     for key, amount in PRICES.items():
@@ -199,7 +199,7 @@ def check(browser, width, height):
         expect(price).to_be_visible()
         expect(price).to_contain_text(amount)
     expect(page.locator("#web .row-price")).to_contain_text("Desde")
-    expect(page.locator("#placas .price")).to_contain_text("$44.990 CLP")
+    expect(page.locator("#placas .price")).to_contain_text("$36.990 CLP")
     expect(page.locator("#integral .price")).to_contain_text("Desde $139.990 CLP")
     if width <= 760:
         assert not page.locator(".product.active").count()
