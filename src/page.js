@@ -52,7 +52,7 @@ const categories = [
 ];
 const demo = "Ejemplo visual · QR no funcional.";
 const costs =
-  "El despacho, el dominio y el alojamiento web se confirman por separado.";
+  "El despacho no está incluido en los precios de las placas; se cotiza aparte según tu comuna. El dominio y el alojamiento web se confirman por separado.";
 const slides = [
   [
     packs[1],
@@ -108,7 +108,7 @@ const faqs = [
   ],
   [
     "¿Los precios incluyen el despacho?",
-    "El despacho se cotiza según tu comuna. Si contratas una página web, el dominio y el alojamiento también se cotizan aparte.",
+    "No. El despacho de las placas se cotiza por separado según tu comuna. Si contratas una página web, el dominio y el alojamiento también se cotizan aparte.",
   ],
   [
     "¿Cuándo recibiré mi pedido?",
